@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ViSPaC represents camera motion as projections of colored 3D landmarks for camera-controlled video generation and camera trajectory recovery.">
+<title>ViSPaC: Visual Spatial Pose Codec for Camera-Controlled Video Generation</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzIxNjljMSIgZD0iTTIgOGg4bDggMjEgOC0yMWg4TDIyIDM1aC04WiIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iNSIgcj0iNC41IiBmaWxsPSIjMThiNDk2Ii8+PC9zdmc+Cg==">
+<style>
+/* The publication header, author blocks and resource links adapt the AmbiSuR / Nerfies layout.
+   https://fictionarry.github.io/AmbiSuR-Proj/ · https://nerfies.github.io/ · CC BY-SA 4.0 */
+:root{--text:#34363a;--blue:#1276bb;--muted:#636b74;--line:#d9dfe4;--band:#f6f7f8;--display:"Google Sans","Avenir Next","Helvetica Neue",Arial,sans-serif;--body:"Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:white;color:var(--text);font:1.055rem/1.64 var(--body);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:none;padding:0}
+svg{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
+a{text-decoration:none;color:var(--blue)}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #3599eb;outline-offset:4px}
+p,h1,h2,h3,figure,pre{margin:0}
+p+p{margin-top:1em}
+.wrap,.prose{width:min(100% - 48px,1000px);margin:auto}
+.prose{width:min(100% - 48px,794px)}
+.wrap .prose{width:min(100%,794px)}
+nav,.resources,.pill,.controls,.tabs,.choices,.bibheading,#copy,.viewer-head,.enlarge,.play,.full,#dismiss,.tabs button{display:flex;align-items:center;justify-content:center}
+nav{min-height:56px;gap:30px;font-size:.96rem;font-weight:500}
+nav a{color:#52565a;line-height:2.4}
+nav a:hover{color:var(--blue);text-decoration:none}
+nav svg{width:21px;height:21px;vertical-align:-4px}
+.intro,.teaser,.center,h2,footer{text-align:center}
+.intro{padding:41px 0 42px}
+.publication-title,.publication-authors,.teaser,h2,h3{font-family:var(--display)}
+.publication-title{font-size:clamp(2rem,3.55vw,2.835rem);font-weight:600;letter-spacing:-.032em;line-height:1.145;color:#2b2d30;text-wrap:balance}
+.publication-title span{display:block}
+.publication-title b{color:#126eba;font-weight:700}
+.publication-authors{font-size:1.205rem;font-weight:500;line-height:1.58;color:#1078be;letter-spacing:-.012em;margin:23px auto 0}
+.author-block{display:inline-block}
+.authors>span+span{margin-left:1px}
+.affiliation{font:500 1.17rem/1.5 var(--display);margin-top:5px;color:#464a50}
+.resources{gap:10px;margin-top:23px}
+.pill{border-radius:999px;background:#303236;color:#fff;gap:8px;padding:0 19px;height:41px;font-size:1rem;font-weight:500;transition:background .2s,transform .2s}
+.pill:hover{background:#15171a;text-decoration:none;transform:translateY(-1px)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.panel,.still,.diagram{position:relative;display:block;width:100%;overflow:hidden;border-radius:11px}
+.panel,.still{background:#ecf0f1;aspect-ratio:4/3}
+.panel video,.still video,.diagram img{display:block;width:100%;height:100%;object-fit:contain}
+.still,.panel,.diagram{cursor:zoom-in}
+.enlarge{position:absolute;bottom:10px;right:10px;background:#17202ab8;border-radius:8px;color:#fff;width:36px;height:36px;opacity:0;transition:opacity .2s}
+button:is(:hover,:focus-visible) .enlarge,.panel:is(:hover,:focus-visible) .enlarge{opacity:1}
+.trio figcaption{margin-top:10px;font-size:1rem;line-height:1.3;font-weight:600}
+.trio figcaption a{display:inline-flex;justify-content:center;align-items:baseline;flex-wrap:wrap;column-gap:7px;color:inherit;padding:3px}
+.trio figcaption a:hover{color:var(--blue)}
+.trio figcaption small{font-size:.89em;color:#626c75;font-variant-numeric:tabular-nums;font-weight:450}
+.controls{gap:12px;font:500 .86rem/1.2 var(--body);color:#4d5964}
+#teaserControls{max-width:760px;margin:21px auto 0}
+.controls output{white-space:nowrap;font-variant-numeric:tabular-nums}
+.play,.full{flex-shrink:0;width:34px;height:34px;border-radius:50%;color:#303a43}
+.play:hover,.full:hover{background:#e2e7ec}
+.play svg,.full svg{width:20px;height:20px}
+.controls input{flex:1;min-width:0;width:100%;height:25px;appearance:none;outline-offset:0;background:transparent;margin:0}
+.controls input::-webkit-slider-runnable-track{height:4px;border-radius:24px;background:linear-gradient(90deg,#257bc2 var(--pct,0%),#dfe4e9 var(--pct,0%))}
+.controls input::-webkit-slider-thumb{appearance:none;margin-top:-4px;width:12px;height:12px;border-radius:50%;background:#257bc2}
+.controls input::-moz-range-track{height:4px;background:#dfe4e9}
+.controls input::-moz-range-thumb{background:#257bc2;border:none}
+.teaser .lead{font-size:1.23rem;line-height:1.48;max-width:853px;text-wrap:pretty;margin:22px auto 0;letter-spacing:-.012em}
+.lead strong{color:#136cb2}
+.teaser{padding-bottom:50px}
+.band,.section{padding:55px 0 62px}
+.band{background:var(--band)}
+h2{font-weight:600;letter-spacing:-.03em;font-size:2.04rem;line-height:1.22;margin-bottom:23px;color:#262a2e}
+.prose p{color:#42494f}
+#method h2,#method .prose{text-wrap:balance;text-align:center}
+.diagram{margin:30px auto 32px;border-radius:0}
+.diagram img{height:auto;aspect-ratio:2200/1061}
+.diagram img[data-src]{visibility:hidden}
+.codec-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,36px)}
+.codec-notes h3{margin-bottom:7px;color:#272e34;font-size:1.17rem;font-weight:600;line-height:1.3;letter-spacing:-.02em}
+.codec-notes p{color:#464e56;font-size:.98rem;line-height:1.58;text-wrap:pretty}
+.hint{max-width:720px;margin:-8px auto 0;color:#4e555c}
+.tabs{flex-wrap:wrap;gap:6px;margin:26px 0 25px}
+.tabs button{padding:7px 17px;min-height:40px;border-radius:25px;font-size:.955rem;font-weight:550;color:#555d65}
+.tabs button[aria-pressed=true]{background:#2f353b;color:white}
+.tabs button[aria-pressed=false]:hover{background:#e5e9ed}
+.choices{gap:22px;flex-wrap:wrap;margin:0 0 22px}
+.choices label{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:500}
+select{background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%23586470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") right 12px center no-repeat;appearance:none;max-width:100%;min-height:39px;padding:5px 38px 5px 12px;border:1px solid #cdd4d9;border-radius:8px;color:#343b42;font-size:.96rem;font-weight:500}
+select:hover{border-color:var(--blue)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair>div{min-width:0;position:relative}
+.pair select{position:absolute;top:13px;left:13px;z-index:2;background-color:#fffffff2;box-shadow:0 1px 6px #18284116;border:none;font-weight:600;max-width:calc(100% - 26px);min-height:36px}
+.pair select.ours-selector{color:#0b669f}
+#compareControls{margin:12px 0 0}
+#prompt{max-width:900px;margin:20px auto 0;font-size:1rem;color:#545c65;font-style:italic}
+.table-area{overflow:auto;margin:0 auto;max-width:900px}
+table{border-collapse:collapse;width:100%;font-size:.97rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:11px 16px;border-bottom:1px solid #e1e5e8}
+thead th{font-weight:600;line-height:1.4;background:#f6f7f9}
+th:first-child{text-align:left}
+tbody th{font-weight:450}
+.ours th,.ours td{color:#0b63a0;background:#edf7ff;font-weight:600}
+td.best{font-weight:750}
+#evaluation{margin:16px auto 0;font-size:.935rem;max-width:900px;color:#56616b}
+#bibtex .wrap{max-width:900px}
+.bibheading,.viewer-head{justify-content:space-between}
+.bibheading h2{margin:0}
+#copy{gap:6px;font-size:.94rem;padding:5px 10px;border:1px solid #d4dce1;border-radius:7px;background:white}
+pre{margin-top:19px;padding:22px;background:#eaeef1;border-radius:9px;overflow:auto}
+code{font: .9rem/1.65 ui-monospace,Menlo,Consolas,monospace}
+footer{padding:32px 16px;font-size:.91rem;color:var(--muted)}
+dialog{border:0;padding:0;border-radius:12px;max-height:96dvh;max-width:95vw;color:white;background:#181b1f}
+dialog::backdrop{background:#10151ce0}
+body:has(dialog[open]){overflow:hidden}
+.viewer-head{padding:6px 10px 6px 18px;font-size:1rem;font-weight:550}
+#dismiss{height:34px;width:34px}
+#content video,#content img{display:block;max-height:82dvh;width:min(92vw,110dvh);object-fit:contain}
+#content img{width:min(95vw,168dvh);background:white}
+@media(max-width:1000px){
+ .intro{padding:25px 0 35px}
+ .authors>span{display:block}
+ .trio figcaption{font-size:.93rem}
+ .trio{gap:9px}
+}
+@media(max-width:860px){
+ .diagram{margin:23px auto 25px}
+ .codec-notes{grid-template-columns:1fr;gap:18px;max-width:660px;margin:auto}
+ .codec-notes h3{margin-bottom:4px;font-size:1.1rem}
+}
+@media(max-width:720px){
+ .wrap,.prose{width:calc(100% - 32px)}
+ nav{font-size:.9rem;gap:clamp(12px,4vw,25px);min-height:49px}
+ .publication-title{font-size:clamp(1.83rem,5.6vw,2.26rem)}
+ .publication-title span{display:inline}
+ .publication-authors{font-size:1.03rem;margin-top:18px;line-height:1.54;text-wrap:balance}
+ .affiliation{font-size:1.05rem;margin-top:8px}
+ .intro{padding-bottom:29px}
+ .resources{gap:7px;margin-top:18px}
+ .pill{font-size:.91rem;padding:0 14px;gap:6px;height:38px}
+ .trio{gap:6px}
+ .trio figcaption{font-size:.87rem}
+ .trio figcaption small{font-size:.83rem}
+ .still,.panel{border-radius:7px}
+ .teaser .lead{font-size:1.1rem;margin-top:16px}
+ .teaser{padding-bottom:34px}
+ .band,.section{padding:36px 0 42px}
+ body{font-size:1rem}
+ h2{font-size:1.75rem;margin-bottom:17px}
+ .tabs{gap:3px;margin:20px 0}
+ .tabs button{padding:6px 12px;font-size:.89rem}
+ .choices{flex-direction:column;gap:9px;align-items:stretch;margin:0 auto 17px;max-width:410px}
+ .choices label{justify-content:space-between}
+ .choices select{width:70%;min-width:0;font-size:.91rem}
+ .pair{gap:7px}
+ .pair select{position:static;font-size:.9rem;width:100%;max-width:100%;margin:0 0 6px;padding-left:8px;box-shadow:none;border:1px solid var(--line);background-position:right 7px center;padding-right:23px}
+ #prompt{margin-top:12px}
+ .controls{gap:6px}
+ #teaserControls{margin-top:14px}
+ th,td{padding:10px 12px}
+ table{font-size:.92rem}
+ pre{padding:15px}
+}
+@media(max-width:540px){
+ .trio{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+ .trio figure{flex:0 0 85%;scroll-snap-align:center}
+ .trio figure:first-child{scroll-snap-align:start;scroll-margin-left:16px}
+ .trio figure:last-child{scroll-snap-align:end;scroll-margin-right:16px}
+ .trio figcaption{font-size:1rem}
+ .trio figcaption small{font-size:.92rem}
+ .authors>span{display:inline}
+ .authors .author-block{white-space:nowrap}
+ .controls output{font-size:.82rem}
+ .pill{padding:0 12px}
+ .resources{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.open{position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in}
+.open:focus-visible{outline-offset:-4px}
+
+@media(max-width:360px){.pill{padding-inline:10px;font-size:.885rem;gap:5px}.pill svg{width:16px}.resources{gap:4px}}
+@media(min-width:541px) and (max-width:900px){.trio figcaption small{display:block;width:100%}.trio figcaption small span{display:none}}
+
+@media(max-width:480px){
+  .pair select{font-size:.84rem}
+  #videos .choices select{width:calc(100% - 97px);padding-left:10px}
+  #videos .pair select{padding-right:21px}
+  .table-area th:first-child{position:sticky;left:0;background:#fff;white-space:normal;min-width:88px}
+  .table-area thead th:first-child{background:#f6f7f9}
+  .table-area .ours th{background:#edf7ff}
+}
+@media(max-width:360px){
+  #videos .choices label{font-size:.87rem}
+  #videos .choices select{width:calc(100% - 86px);font-size:.84rem;padding-right:24px;background-position:right 5px center}
+}
+</style>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 10.6 11.3 3a1.1 1.1 0 0 1 1.4 0L22 10.6l-1.4 1.8-1.5-1.2V21h-5.2v-6.4h-3.8V21H4.9v-9.8l-1.5 1.2z"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="currentColor" stroke="none"/><path d="m10 8.4 6 3.6-6 3.6Z" fill="#303236" stroke="none"/></symbol>
+  <symbol id="quotes" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 10Q2 4 10 3v3q-5 .7-5 4h5v9H2zm12 0q0-6 8-7v3q-5 .7-5 4h5v9h-8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.2v17.6L21 12z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+</svg>
+<nav aria-label="Page sections">
+  <a href="#top" aria-label="Home"><svg><use href="#home"/></svg></a>
+  <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#videos">Videos</a><a href="#results">Results</a>
+</nav>
+<main>
+  <header class="intro wrap">
+    <h1 class="publication-title"><span><b>ViSPaC</b>: Visual Spatial Pose Codec</span> <span>for Camera-Controlled Video Generation</span></h1>
+    <div class="authors publication-authors">
+      <span><span class="author-block">Jiawei Zhang,</span> <span class="author-block">Yu Liu,</span> <span class="author-block">Luyang Tang,</span> <span class="author-block">Jiaqi Chen,</span></span>
+      <span><span class="author-block">Yongchang Zhang,</span> <span class="author-block">Mingchao Sun,</span> <span class="author-block">Hongyu Pan,</span> <span class="author-block">Mu Xu</span></span>
+    </div>
+    <p class="affiliation">Amap, Alibaba Group</p>
+    <div class="resources">
+      <a class="pill" href="#videos"><svg><use href="#film"/></svg>Videos</a>
+      <a class="pill" href="#bibtex"><svg><use href="#quotes"/></svg>BibTeX</a>
+    </div>
+  </header>
+
+  <section class="teaser wrap" aria-label="Featured ViSPaC videos">
+    <div class="trio" id="showcase"></div>
+    <div id="teaserControls" class="controls"></div>
+    <p class="lead"><strong>ViSPaC</strong> turns camera motion into a sequence of colored landmark projections. The same model can follow a camera path to generate a video or recover the path from a video.</p>
+  </section>
+  <section id="abstract" class="band">
+    <div class="prose">
+      <h2>Abstract</h2>
+      <p>How can a video model learn the relationship between camera motion and the way a scene changes on screen? ViSPaC represents the camera trajectory as a video of colored landmarks projected from a synthetic 3D structure. Each landmark keeps its color as its position in the image changes. These projections give the model a visual description of motion and preserve the correspondences needed to recover camera poses, without reconstructing the scene.</p>
+      <p>Video compression limits how many colors the model can reliably distinguish. A spatial codebook lets us distribute the same set of landmarks to suit different camera paths. On 81-frame clips from DL3DV and Tanks and Temples, ViSPaC reduces relative translation and rotation errors by <strong>24.7%</strong> and <strong>31.7%</strong> on average compared with Lyra-2.</p>
+    </div>
+  </section>
+  <section class="wrap section" id="method">
+    <h2>How ViSPaC encodes camera motion</h2>
+    <div class="prose">
+      <p>ViSPaC projects synthetic 3D landmarks along the camera path. This sequence of colored dots, called <em>visual pose</em>, guides the diffusion model as it generates the video.</p>
+    </div>
+    <button class="diagram" type="button" aria-label="Enlarge the ViSPaC method diagram">
+      <img data-src="assets/method.png" width="2200" height="1061" alt="RGB frames and visual pose follow the same camera path. A shared transformer models both streams. Landmark colors and projected centers link 2D observations to 3D points for pose recovery.">
+      <span class="enlarge"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+    </button>
+    <div class="codec-notes">
+      <div>
+        <h3>Motion across frames</h3>
+        <p>Across the three views, landmark A moves left in the image while its color and 3D position stay fixed.</p>
+      </div>
+      <div>
+        <h3>Color encodes identity</h3>
+        <p>The RGB channels encode the three components of a landmark’s index. With too many landmarks, similar colors become hard to distinguish after video compression.</p>
+      </div>
+      <div>
+        <h3>Adapting the landmark layout</h3>
+        <p>The spatial codebook separates color identity from 3D placement. For each camera path, ViSPaC chooses a scale and layout that keep landmarks in view using the same set of colors.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos" class="band">
+    <div class="wrap">
+      <h2>Video comparisons</h2>
+      <p class="center hint">Compare ViSPaC with ground truth or another method on the same camera path.</p>
+      <div class="tabs" id="datasets" role="group" aria-label="Video collection">
+        <button data-set="dl3dv">DL3DV</button><button data-set="tnt">Tanks and Temples</button>
+      </div>
+      <div class="choices">
+        <label>Scene<select id="scene"></select></label>
+      </div>
+      <div class="pair">
+        <div><select id="left" aria-label="Left comparison"></select><div class="panel" id="frameLeft"></div></div>
+        <div><select id="right" aria-label="Right comparison"></select><div class="panel" id="frameRight"></div></div>
+      </div>
+      <div id="compareControls" class="controls"></div>
+      <p id="prompt"></p>
+    </div>
+  </section>
+
+  <section id="results" class="wrap section">
+    <h2>Quantitative results</h2>
+    <div class="choices">
+      <label>Dataset<select id="dataset"><option value="dl3dv">DL3DV</option><option value="tnt">Tanks and Temples</option></select></label>
+      <label>Clip length<select id="length"><option value="0">81 frames</option><option value="4">16 frames</option></select></label>
+    </div>
+    <div class="table-area" tabindex="0" role="region" aria-label="Camera control results"><table id="scores"></table></div>
+    <p id="evaluation"></p>
+  </section>
+  <section id="bibtex" class="band">
+    <div class="wrap">
+      <div class="bibheading"><h2>BibTeX</h2><button id="copy" type="button"><svg><use href="#copy-icon"/></svg><span aria-live="polite">Copy</span></button></div>
+      <pre><code id="citation">@misc{zhang2026vispac,
+  title  = {{ViSPaC}: Visual Spatial Pose Codec for Camera-Controlled Video Generation},
+  author = {Zhang, Jiawei and Liu, Yu and Tang, Luyang and Chen, Jiaqi and
+            Zhang, Yongchang and Sun, Mingchao and Pan, Hongyu and Xu, Mu},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+    </div>
+  </section>
+</main>
+<footer>Page template adapted from <a href="https://fictionarry.github.io/AmbiSuR-Proj/">AmbiSuR</a> and <a href="https://nerfies.github.io/">Nerfies</a> under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
+<dialog id="viewer" aria-label="Enlarged view"><div class="viewer-head"><span id="viewerTitle"></span><button id="dismiss" aria-label="Close enlarged view"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
+<noscript>Enable JavaScript to play the interactive videos and view the results tables.</noscript>
+<script>
+const scenes = {"tnt":[{"name":"Scene 1","panels":[{"label":"Ground truth","src":"media/tnt/scene1/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/tnt/scene1/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/tnt/scene1/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/tnt/scene1/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/tnt/scene1/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/tnt/scene1/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/tnt/scene1/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/tnt/scene1/realcam.mp4","ours":false,"type":"video"}],"prompt":"A grand, classical-style pavilion with a domed roof and red columns stands beside a calm pond under a clear blue sky, its reflection mirrored in the water alongside scattered birds. The camera moves smoothly through the static scene."},{"name":"Scene 2","panels":[{"label":"Ground truth","src":"media/tnt/scene2/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/tnt/scene2/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/tnt/scene2/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/tnt/scene2/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/tnt/scene2/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/tnt/scene2/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/tnt/scene2/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/tnt/scene2/realcam.mp4","ours":false,"type":"video"}],"prompt":"A static view of a beige, single-story building with a dark shingled roof and a lattice-covered garage door, situated on a well-maintained green lawn under an overcast sky. The camera moves smoothly through the static scene."},{"name":"Scene 3","panels":[{"label":"Ground truth","src":"media/tnt/scene3/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/tnt/scene3/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/tnt/scene3/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/tnt/scene3/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/tnt/scene3/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/tnt/scene3/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/tnt/scene3/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/tnt/scene3/realcam.mp4","ours":false,"type":"video"}],"prompt":"A yellow Caterpillar wheel loader rests on dry, grassy ground under a clear blue sky, with trees visible in the background. The machine's large tires and metal bucket show signs of use, and the scene is brightly lit by direct sunlight. The camera moves smoothly through the static scene."},{"name":"Scene 4","panels":[{"label":"Ground truth","src":"media/tnt/scene4/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/tnt/scene4/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/tnt/scene4/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/tnt/scene4/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/tnt/scene4/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/tnt/scene4/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/tnt/scene4/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/tnt/scene4/realcam.mp4","ours":false,"type":"video"}],"prompt":"A static view of a stately, light-colored building with ornate architectural details and arched windows, partially framed by flowering bushes under an overcast sky. The camera moves smoothly through the static scene."},{"name":"Scene 5","panels":[{"label":"Ground truth","src":"media/tnt/scene5/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/tnt/scene5/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/tnt/scene5/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/tnt/scene5/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/tnt/scene5/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/tnt/scene5/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/tnt/scene5/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/tnt/scene5/realcam.mp4","ours":false,"type":"video"}],"prompt":"A grand, classical-style outdoor amphitheater with a domed ceiling, fluted columns, and stone steps, set under an overcast sky with muted lighting. The camera moves smoothly through the static scene."},{"name":"Scene 6","panels":[{"label":"Ground truth","src":"media/tnt/scene6/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/tnt/scene6/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/tnt/scene6/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/tnt/scene6/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/tnt/scene6/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/tnt/scene6/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/tnt/scene6/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/tnt/scene6/realcam.mp4","ours":false,"type":"video"}],"prompt":"An indoor banquet hall with long tables draped in mauve tablecloths and lined with chairs, illuminated by natural light from large windows and a central chandelier. The camera moves smoothly through the static scene."}],"dl3dv":[{"name":"Scene 1","panels":[{"label":"Ground truth","src":"media/dl3dv/scene1/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/dl3dv/scene1/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/dl3dv/scene1/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/dl3dv/scene1/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/dl3dv/scene1/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/dl3dv/scene1/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/dl3dv/scene1/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/dl3dv/scene1/realcam.mp4","ours":false,"type":"video"}],"prompt":"A grassy field with young, supported trees and trimmed bushes under an overcast sky, bordered by a path and a line of mature trees in the background. The camera moves smoothly through the static scene."},{"name":"Scene 2","panels":[{"label":"Ground truth","src":"media/dl3dv/scene2/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/dl3dv/scene2/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/dl3dv/scene2/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/dl3dv/scene2/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/dl3dv/scene2/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/dl3dv/scene2/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/dl3dv/scene2/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/dl3dv/scene2/realcam.mp4","ours":false,"type":"video"}],"prompt":"A dimly lit indoor alleyway with traditional Chinese architectural elements, featuring stone pavement, hanging red lanterns, and a wall-mounted map, illuminated by overhead lights. The camera moves smoothly through the static scene."},{"name":"Scene 3","panels":[{"label":"Ground truth","src":"media/dl3dv/scene3/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/dl3dv/scene3/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/dl3dv/scene3/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/dl3dv/scene3/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/dl3dv/scene3/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/dl3dv/scene3/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/dl3dv/scene3/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/dl3dv/scene3/realcam.mp4","ours":false,"type":"video"}],"prompt":"An indoor museum exhibit features several trophies displayed in a glass case on a white platform, with informational panels and film-themed decor visible in the background under warm, even lighting. The camera moves smoothly through the static scene."},{"name":"Scene 4","panels":[{"label":"Ground truth","src":"media/dl3dv/scene4/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/dl3dv/scene4/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/dl3dv/scene4/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/dl3dv/scene4/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/dl3dv/scene4/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/dl3dv/scene4/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/dl3dv/scene4/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/dl3dv/scene4/realcam.mp4","ours":false,"type":"video"}],"prompt":"A serene outdoor garden scene features a white stone statue of a figure holding a bird, centered within a curved water feature, surrounded by manicured hedges, diverse trees, and a mosaic-tiled walkway under bright daylight. The camera moves smoothly through the static scene."},{"name":"Scene 5","panels":[{"label":"Ground truth","src":"media/dl3dv/scene5/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/dl3dv/scene5/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/dl3dv/scene5/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/dl3dv/scene5/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/dl3dv/scene5/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/dl3dv/scene5/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/dl3dv/scene5/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/dl3dv/scene5/realcam.mp4","ours":false,"type":"video"}],"prompt":"A modern hotel room with two beds, a sofa, a large TV, and floor-to-ceiling windows, featuring a blue and white patterned carpet and soft, ambient lighting. The camera moves smoothly through the static scene."},{"name":"Scene 6","panels":[{"label":"Ground truth","src":"media/dl3dv/scene6/gt.mp4","ours":false,"type":"video"},{"label":"ViSPaC","src":"media/dl3dv/scene6/ours.mp4","ours":true,"type":"video"},{"label":"Lyra-2","src":"media/dl3dv/scene6/lyra2.mp4","ours":false,"type":"video"},{"label":"Uni3C","src":"media/dl3dv/scene6/uni3c.mp4","ours":false,"type":"video"},{"label":"GEN3C","src":"media/dl3dv/scene6/gen3c.mp4","ours":false,"type":"video"},{"label":"SCoPE","src":"media/dl3dv/scene6/scope.mp4","ours":false,"type":"video"},{"label":"Geometry Forcing","src":"media/dl3dv/scene6/geometryforcing.mp4","ours":false,"type":"video"},{"label":"RealCam-I2V","src":"media/dl3dv/scene6/realcam.mp4","ours":false,"type":"video"}],"prompt":"An indoor retail space with white shelving units displaying various packaged products under bright, recessed ceiling lights, featuring a glossy floor and dark ceiling with visible ductwork. The camera moves smoothly through the static scene."}]};
+const scores = {"dl3dv": [["GEN3C", "14.41", "0.02214", "0.01348", "0.19338", "18.35", "0.01114", "0.01396", "0.19853"], ["Uni3C", "13.82", "0.03172", "0.01044", "0.16471", "17.30", "0.01027", "0.00894", "0.16463"], ["Lyra-2", "14.67", "0.00986", "0.00561", "0.06589", "18.88", "0.00458", "0.00558", "0.06773"], ["RealCam-I2V", "12.75", "0.08686", "0.01692", "0.20743", "16.14", "0.01687", "0.01484", "0.19170"], ["CamI2V", "--", "--", "--", "--", "16.23", "0.00910", "0.00793", "0.15903"], ["Geometry Forcing", "11.28", "0.03620", "0.00837", "0.12027", "14.28", "0.00793", "0.00766", "0.12411"], ["SCoPE", "11.62", "0.09934", "0.01643", "0.31264", "14.22", "0.01502", "0.01176", "0.30439"], ["ViSPaC", "15.90", "0.00926", "0.00361", "0.04290", "20.43", "0.00340", "0.00358", "0.04753"]], "tnt": [["GEN3C", "14.58", "0.10222", "0.02954", "0.20067", "18.94", "0.01806", "0.02342", "0.19193"], ["Uni3C", "12.65", "0.12173", "0.03647", "0.29874", "16.07", "0.01710", "0.01638", "0.19476"], ["Lyra-2", "15.45", "0.04791", "0.01669", "0.11433", "19.92", "0.01130", "0.01322", "0.09226"], ["RealCam-I2V", "13.20", "0.15488", "0.03872", "0.17459", "17.20", "0.02968", "0.03152", "0.17068"], ["CamI2V", "--", "--", "--", "--", "15.33", "0.02366", "0.02029", "0.38893"], ["Geometry Forcing", "10.80", "0.17827", "0.03891", "0.26669", "13.78", "0.01834", "0.02348", "0.21313"], ["SCoPE", "11.74", "0.18648", "0.05537", "0.35884", "14.72", "0.03054", "0.02957", "0.40124"], ["ViSPaC", "15.76", "0.03653", "0.01440", "0.08170", "20.47", "0.01032", "0.01185", "0.07470"]]};
+
+</script>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fps=16, last=80;
+const toFrame = t => Math.max(0, Math.min(last, Math.floor(t*fps+.0001)));
+const sceneNames = {
+  dl3dv:['Park','Lanterns','Exhibit','Garden','Hotel room','Shop'],
+  tnt:['Pavilion','House','Wheel loader','Facade','Amphitheater','Banquet hall']
+};
+
+// Both viewers use the 81-frame timeline from the supplementary video player.
+class Timeline {
+  constructor(container, label) {
+    container.innerHTML='<button type="button" class="play"></button><input type="range" min="0" max="80" step="1" value="0"><output></output>';
+    this.container=container; this.toggle=container.firstChild; this.range=container.querySelector('input');
+    this.time=container.lastChild; this.label=label;
+    this.range.setAttribute('aria-label',label+' timeline');
+    this.videos=[];this.visible=false;this.wanted=!reduceMotion;this.tick=this.tick.bind(this);
+    this.toggle.onclick=()=>{this.wanted=!this.wanted;this.sync()};
+    this.range.oninput=()=>this.seek(+this.range.value);
+    this.observer=new IntersectionObserver(([entry])=>{
+      this.visible=entry.isIntersecting;this.sync();
+    },{threshold:0.05});
+    document.addEventListener('visibilitychange',()=>this.sync());
+  }
+  attach(root) {
+    this.stop();this.observer.disconnect();this.visible=false;
+    this.videos=[...root.querySelectorAll('video')];
+    this.frame=-1;this.show(0);
+    this.observer.observe(root);
+    this.sync();
+  }
+  show(frame) {
+    if(this.frame===frame)return;
+    this.frame=frame;this.range.value=frame;
+    this.range.style.setProperty('--pct',100*frame/last+'%');
+    this.range.setAttribute('aria-valuetext','Frame '+(frame+1)+' of 81');
+    this.time.textContent=(frame/fps).toFixed(2)+' / 5.00 s';
+  }
+  stop() {
+    ++this.token;
+    cancelAnimationFrame(this.raf);this.videos.forEach(v=>v.pause());
+  }
+  seek(frame) {
+    this.wanted=false; this.sync();
+    this.videos.forEach(v=>{v.currentTime=frame/fps});this.show(frame)
+  }
+  sync(){
+    this.stop();
+    this.toggle.innerHTML=icon(this.wanted?'pause':'play');
+    this.toggle.setAttribute('aria-label',(this.wanted?'Pause ':'Play ')+this.label);
+    if(!this.wanted||!this.visible||document.hidden||$('viewer').open||!this.videos.length)return;
+    const token=this.token;
+    Promise.all(this.videos.map(v=>v.play())).catch(()=>{
+      if(token!==this.token)return;
+      this.wanted=false;this.sync();
+    });
+    this.tick();
+  }
+  tick(){
+    const [lead,...rest]=this.videos;
+    if(!lead)return;
+    const t=lead.currentTime;
+    for(const v of rest){
+      if(!v.seeking && v.readyState>=2 && Math.abs(v.currentTime-t)>.065)v.currentTime=t;
+    }
+    this.show(toFrame(t));
+    this.raf=requestAnimationFrame(this.tick);
+  }
+  token=0;
+}
+
+const teaser=new Timeline($('teaserControls'),'featured videos');
+const comparison=new Timeline($('compareControls'),'comparison');
+function enlarge(media,title) {
+  const isVideo=media.tagName==='VIDEO';
+  const clone=document.createElement(isVideo?'video':'img');
+  clone.src=media.src;
+  if(isVideo){
+    clone.playsInline=true;clone.muted=true;clone.loop=true;clone.controls=true;clone.currentTime=media.currentTime;
+  }else clone.alt=media.alt;
+  $('viewerTitle').textContent=title;$('content').replaceChildren(clone);$('viewer').showModal();
+  teaser.sync();comparison.sync();
+  if(isVideo)clone.play().catch(()=>{});
+}
+$('dismiss').onclick=()=>$('viewer').close();
+$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
+$('viewer').addEventListener('close',()=>{
+  $('content').querySelector('video')?.pause();$('content').replaceChildren();teaser.sync();comparison.sync()
+});
+const diagram=document.querySelector('.diagram');
+function whenNear(element,load){
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){observer.disconnect();load()}
+  },{rootMargin:'360px 0px'});
+  observer.observe(element);
+}
+const methodFigure=diagram.querySelector('img');
+function loadFigure(){
+  if(!methodFigure.dataset.src)return;
+  methodFigure.src=methodFigure.dataset.src;
+  delete methodFigure.dataset.src;
+}
+whenNear(diagram,loadFigure);
+diagram.onclick=()=>{loadFigure();enlarge(methodFigure,'ViSPaC overview')};
+
+function placeMedia(container, panel, title){
+  const media=document.createElement('video');
+  media.muted=true;media.playsInline=true;media.loop=true;media.preload='auto';
+  media.src=panel.src;
+  const open=document.createElement('button');open.className='open';open.type='button';
+  open.setAttribute('aria-label','Enlarge '+title);
+  open.innerHTML='<span class="enlarge">'+icon('expand')+'</span>';
+  open.onclick=()=>enlarge(media,title);
+  container.replaceChildren(media,open);
+  media.onerror=()=>{if(!container.contains(media))return;container.textContent='This clip could not be loaded.'};
+}
+
+const features=[
+  ['dl3dv',0,'DL3DV'],
+  ['tnt',0,'Tanks and Temples'],
+  ['dl3dv',1,'DL3DV']
+];
+features.forEach(([set,i,label])=>{
+  const scene=scenes[set][i],name=sceneNames[set][i];
+  const fig=document.createElement('figure');
+  fig.innerHTML='<div class="still"></div><figcaption><a href="#videos"></a></figcaption>';
+  const link=fig.querySelector('a');
+  link.innerHTML=name+' <small><span>· </span>'+label+'</small>';
+  link.setAttribute('aria-label','Compare '+name+' · '+label);
+  link.onclick=()=>chooseCollection(set,i);
+  placeMedia(fig.firstChild,scene.panels.find(x=>x.ours),name+' · '+label);
+  $('showcase').append(fig);
+});
+teaser.attach($('showcase'));
+
+function selectOptions(id, options, value) {
+  const el=$(id); el.replaceChildren(...options.map(([label,v])=>new Option(label,v)));
+  if(options.some(o=>String(o[1])===String(value)))el.value=value;
+}
+function press(id,key,value){
+  $(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===value));
+}
+let collection,scene;
+function chooseCollection(set,sceneIndex=0) {
+  collection=set;
+  press('datasets','set',set);
+  selectOptions('scene',sceneNames[set].map((name,i)=>[name,i]),sceneIndex);
+  chooseScene(true);
+}
+function chooseScene(reset=false) {
+  scene=scenes[collection][+$('scene').value];
+  const opts=scene.panels.map(p=>[p.label,p.label]);
+  selectOptions('left',opts,reset?'ViSPaC':$('left').value);
+  selectOptions('right',opts,reset?'Ground truth':$('right').value);
+  $('prompt').textContent='“'+scene.prompt+'”';
+  loadPair();
+}
+function loadPair(change) {
+  const current=+comparison.range.value;
+  if(change && $('left').value===$('right').value){
+    const other=change==='left'?'right':'left';
+    $(other).value=$(change).dataset.previous;
+  }
+  for(const id of ['left','right']){
+    const panel=scene.panels.find(p=>p.label===$(id).value);
+    $(id).dataset.previous=panel.label;
+    $(id).classList.toggle('ours-selector',!!panel.ours);
+    const title=sceneNames[collection][+$('scene').value]+' · '+panel.label;
+    placeMedia(id==='left'?$('frameLeft'):$('frameRight'),panel,title);
+  }
+  comparison.attach(document.querySelector('.pair'));
+  if(change && current>0){
+    comparison.videos.forEach(v=>v.currentTime=current/fps);comparison.show(current);
+  }
+}
+$('datasets').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseCollection(b.dataset.set));
+$('scene').onchange=()=>chooseScene();
+for(const id of ['left','right'])$(id).onchange=()=>loadPair(id);
+whenNear($('videos'),()=>{
+  if(!collection)chooseCollection('dl3dv');
+});
+
+function renderScores() {
+  const dataset=$('dataset').value, offset=+$('length').value;
+  const data=scores[dataset].map(([name,...v])=>[name,...v.slice(offset,offset+4)]).filter(row=>row[1]!=='--');
+  const headers=['PSNR (dB) ↑','ATE (m) ↓','RPE-t (m) ↓','RPE-r (°) ↓'];
+  const best=headers.map((_,i)=>(i===0?Math.max:Math.min)(...data.map(row=>+row[i+1])));
+  const titles=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
+  const rows=data.map(([name,...v])=>'<tr class="'+(name==='ViSPaC'?'ours':'')+'"><th scope="row">'+name+'</th>'+v.map((s,j)=>'<td class="'+(+s===best[j]?'best':'')+'">'+s+'</td>').join('')+'</tr>').join('');
+  $('scores').innerHTML='<thead><tr><th scope="col">Method</th>'+titles+'</tr></thead><tbody>'+rows+'</tbody>';
+  $('evaluation').textContent=
+    (dataset==='dl3dv'?'110 held-out DL3DV clips (Table 1). ':'63 out-of-domain Tanks and Temples clips (Table 2). ')+
+    (offset===4?'The 16-frame protocol uses the first 16 frames of longer outputs. ':'')+
+    'Camera errors are averaged over DA3 and ViPE estimates. Higher PSNR and lower camera errors are better.';
+}
+$('dataset').onchange=$('length').onchange=renderScores;
+renderScores();
+$('copy').onclick=async()=>{
+  const label=$('copy').lastElementChild;
+  try{await navigator.clipboard.writeText($('citation').textContent);label.textContent='Copied'}
+  catch{
+    const range=document.createRange();range.selectNodeContents($('citation'));
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+    label.textContent=document.execCommand('copy')?'Copied':'Selected';
+  }
+  setTimeout(()=>label.textContent='Copy',2200);
+};
+
+</script>
+</body>
+</html>
